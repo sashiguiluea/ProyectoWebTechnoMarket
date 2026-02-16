@@ -1,0 +1,127 @@
+<!-- templates/index.html -->
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-primary text-white py-5 rounded mb-4">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="bi bi-shop-window"></i> Bienvenido a TechnoMarket
+        </h1>
+        <p class="lead mb-4">Sistema integral de gestión de ventas para tiendas electrónicas</p>
+        <a href="{{ url_for('about') }}" class="btn btn-light btn-lg me-2">
+            <i class="bi bi-info-circle"></i> Conoce más
+        </a>
+        <a href="{{ url_for('producto') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-box-seam"></i> Ver Productos
+        </a>
+    </div>
+</section>
+
+<!-- Módulos del Sistema -->
+<section class="py-4">
+    <div class="container">
+        <h2 class="text-center mb-5">Módulos del Sistema</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-primary shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-box-seam text-primary" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Productos</h3>
+                        <p class="card-text">Gestiona el inventario de productos electrónicos de tu tienda.</p>
+                        <a href="{{ url_for('producto') }}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right-circle"></i> Acceder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-success shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-tags text-success" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Categorías</h3>
+                        <p class="card-text">Organiza tus productos por categorías para mejor gestión.</p>
+                        <a href="{{ url_for('categoria') }}" class="btn btn-success">
+                            <i class="bi bi-arrow-right-circle"></i> Acceder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-info shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-people text-info" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Clientes</h3>
+                        <p class="card-text">Administra la base de datos de tus clientes y su historial.</p>
+                        <a href="{{ url_for('cliente') }}" class="btn btn-info text-white">
+                            <i class="bi bi-arrow-right-circle"></i> Acceder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-warning shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-person-badge text-warning" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Empleados</h3>
+                        <p class="card-text">Gestiona el personal de tu tienda y sus permisos.</p>
+                        <a href="{{ url_for('empleados') }}" class="btn btn-warning">
+                            <i class="bi bi-arrow-right-circle"></i> Acceder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-danger shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-cart-check text-danger" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Ventas</h3>
+                        <p class="card-text">Registra y consulta todas las ventas realizadas en tu tienda.</p>
+                        <a href="{{ url_for('ventas') }}" class="btn btn-danger">
+                            <i class="bi bi-arrow-right-circle"></i> Acceder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-dark shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-box-arrow-in-right text-dark" style="font-size: 3rem;"></i>
+                        <h3 class="card-title mt-3">Sistema Seguro</h3>
+                        <p class="card-text">Acceso controlado mediante sistema de autenticación.</p>
+                        <a href="{{ url_for('login') }}" class="btn btn-dark">
+                            <i class="bi bi-arrow-right-circle"></i> Iniciar Sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Características -->
+<section class="py-5 bg-light rounded mt-4">
+    <div class="container">
+        <h2 class="text-center mb-5">Características del Sistema</h2>
+        <div class="row">
+            <div class="col-md-4 text-center mb-4">
+                <i class="bi bi-lightning-charge text-primary" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">Rápido y Eficiente</h4>
+                <p>Optimizado para procesar operaciones de manera ágil.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <i class="bi bi-shield-check text-success" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">Seguro</h4>
+                <p>Protección de datos con las mejores prácticas de seguridad.</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <i class="bi bi-phone text-info" style="font-size: 3rem;"></i>
+                <h4 class="mt-3">Responsivo</h4>
+                <p>Diseño adaptable a cualquier dispositivo móvil o desktop.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

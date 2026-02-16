@@ -1,57 +1,58 @@
-from flask import Flask
+# app.py
+from flask import Flask, render_template
 
-# Creamos la instancia principal de Flask
+# Crear una instancia de la aplicación Flask
 app = Flask(__name__)
 
-# ------------------------------------------------
-# Ruta principal del sistema
-# ------------------------------------------------
+# Ruta para la página de inicio
 @app.route('/')
-def inicio():
-    return "Bienvenido al Módulo de Ventas TechnoMarket S.A. - Tienda de Artículos Electrónicos"
+def index():
+    """Renderizar la página de inicio"""
+    return render_template('index.html')
 
+# Ruta para la página "Acerca de"
+@app.route('/about')
+def about():
+    """Renderizar la página acerca de nosotros"""
+    return render_template('about.html')
 
-# ------------------------------------------------
-# Ruta dinámica: Categorías
-# ------------------------------------------------
-@app.route('/categoria/<nombre_categoria>')
-def categoria(nombre_categoria):
-    return f"Categoría: {nombre_categoria} - Catálogo disponible en TechnoMarket S.A."
+# Ruta para la página de productos
+@app.route('/producto')
+def producto():
+    """Renderizar la página de productos"""
+    return render_template('producto.html')
 
+# Ruta para la página de categorías
+@app.route('/categoria')
+def categoria():
+    """Renderizar la página de categorías"""
+    return render_template('categoria.html')
 
-# ------------------------------------------------
-# Ruta dinámica: Productos
-# ------------------------------------------------
-@app.route('/producto/<nombre_producto>')
-def producto(nombre_producto):
-    return f"Producto: {nombre_producto} - Disponible para venta en TechnoMarket S.A."
+# Ruta para la página de clientes
+@app.route('/cliente')
+def cliente():
+    """Renderizar la página de clientes"""
+    return render_template('cliente.html')
 
+# Ruta para la página de empleados
+@app.route('/empleados')
+def empleados():
+    """Renderizar la página de empleados"""
+    return render_template('empleados.html')
 
-# ------------------------------------------------
-# Ruta dinámica: Clientes
-# ------------------------------------------------
-@app.route('/cliente/<nombre_cliente>')
-def cliente(nombre_cliente):
-    return f"Cliente: {nombre_cliente} - Bienvenido a TechnoMarket S.A."
+# Ruta para la página de ventas
+@app.route('/ventas')
+def ventas():
+    """Renderizar la página de ventas"""
+    return render_template('ventas.html')
 
+# Ruta para la página de login
+@app.route('/login')
+def login():
+    """Renderizar la página de login"""
+    return render_template('login.html')
 
-# ------------------------------------------------
-# Ruta dinámica: Ventas (ID numérico)
-# ------------------------------------------------
-@app.route('/venta/<int:id_venta>')
-def venta(id_venta):
-    return f"Venta registrada con ID #{id_venta} - TechnoMarket S.A."
-
-# ------------------------------------------------
-# Ruta dinámica: Empleados
-# ------------------------------------------------
-@app.route('/empleado/<nombre_empleado>')
-def empleado(nombre_empleado):
-    return f"Empleado: {nombre_empleado} - Acceso al módulo de gestión TechnoMarket S.A."
-
-
-# ------------------------------------------------
-# Punto de entrada de la aplicación
-# ------------------------------------------------
+# Punto de entrada principal
 if __name__ == '__main__':
+    # Ejecutar la aplicación en modo debug
     app.run(debug=True)

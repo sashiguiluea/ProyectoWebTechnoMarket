@@ -1,0 +1,155 @@
+<!-- templates/about.html -->
+{% extends "base.html" %}
+
+{% block title %}Acerca de Nosotros{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <h1 class="display-4 text-center mb-4">
+            <i class="bi bi-info-circle-fill text-primary"></i> Acerca de TechnoMarket
+        </h1>
+        <p class="lead text-center mb-5">
+            Sistema web de gestión de ventas para tiendas de productos electrónicos, 
+            desarrollado con Flask y las mejores prácticas de desarrollo web.
+        </p>
+        
+        <!-- Nuestra Misión -->
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h3 mb-3">
+                            <i class="bi bi-bullseye text-primary"></i> Nuestra Misión
+                        </h2>
+                        <p>Proporcionar una solución integral y eficiente para la gestión de tiendas de electrónica, 
+                        facilitando el control de inventarios, clientes, empleados y ventas en un solo lugar.</p>
+                        <p class="mb-0">Buscamos optimizar los procesos comerciales mediante tecnología web moderna y accesible.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h2 class="h3 mb-3">
+                            <i class="bi bi-eye text-success"></i> Nuestra Visión
+                        </h2>
+                        <p>Convertirnos en la plataforma líder para la gestión de tiendas electrónicas, 
+                        ofreciendo herramientas innovadoras que impulsen el crecimiento de los negocios.</p>
+                        <p class="mb-0">Expandir nuestras funcionalidades hacia la integración con sistemas de pago y análisis predictivo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tecnologías Utilizadas -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h3 mb-4">
+                    <i class="bi bi-gear-fill text-primary"></i> Tecnologías Utilizadas
+                </h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>Flask:</strong> Framework web de Python ligero y potente
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>HTML5:</strong> Estructura semántica de las páginas
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>CSS3:</strong> Estilos modernos y diseño responsivo
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>Jinja2:</strong> Motor de plantillas para contenido dinámico
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>Bootstrap 5:</strong> Framework CSS para diseño responsivo
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>Bootstrap Icons:</strong> Librería de iconos vectoriales
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>GitHub:</strong> Control de versiones y colaboración
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <strong>Render:</strong> Plataforma de despliegue en la nube
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulos del Sistema -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="h3 mb-4">
+                    <i class="bi bi-grid-3x3-gap-fill text-primary"></i> Módulos del Sistema
+                </h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-box-seam text-primary"></i> Productos</h5>
+                            <p class="small mb-0">Gestión completa del catálogo de productos electrónicos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-tags text-success"></i> Categorías</h5>
+                            <p class="small mb-0">Organización por categorías de productos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-people text-info"></i> Clientes</h5>
+                            <p class="small mb-0">Base de datos de clientes y su historial</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-person-badge text-warning"></i> Empleados</h5>
+                            <p class="small mb-0">Administración del personal de la tienda</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-cart-check text-danger"></i> Ventas</h5>
+                            <p class="small mb-0">Registro y seguimiento de transacciones</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h5><i class="bi bi-shield-lock text-dark"></i> Seguridad</h5>
+                            <p class="small mb-0">Sistema de autenticación y permisos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Llamado a la acción -->
+        <div class="text-center mt-5">
+            <h3 class="mb-4">¿Listo para comenzar?</h3>
+            <a href="{{ url_for('producto') }}" class="btn btn-primary btn-lg me-2">
+                <i class="bi bi-box-seam"></i> Ver Productos
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-success btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
