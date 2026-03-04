@@ -1,0 +1,20 @@
+[
+    {
+        "nombre": "Flash memory",
+        "descripcion": "Flash memory 64 GB",
+        "cantidad": 10,
+        "precio": 10000.0
+    },
+    {
+        "nombre": "CPU",
+        "descripcion": "CPU",
+        "cantidad": 10,
+        "precio": 1200.0
+    },
+    {
+        "nombre": "Impresora Laser",
+        "descripcion": "Impresora Samsun L2526",
+        "cantidad": 10,
+        "precio": 500.0
+    }
+]

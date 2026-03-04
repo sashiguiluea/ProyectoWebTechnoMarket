@@ -1,155 +1,172 @@
 import os
-from flask import Flask, render_template, redirect, url_for, flash, request
-from sqlalchemy.exc import IntegrityError
-from forms import ProductoForm, UsuarioForm, ClienteForm, CategoriaForm, VentaForm
-
-# Importar Inventario y repositorio desde models.py (colecciones + SQLite)
-from models import Producto, ProductoRepository, Inventario
-
-# Importar la extensión db
-from extensions import db
-
-# Importar los modelos ORM desde la carpeta orm_models
-from orm_models import User, ProductoORM, Cliente, Categoria, Venta
+import json
+import csv
+from flask import Flask, render_template, url_for, request, redirect, flash
+from form import ProductoForm
+from inventario.bd import init_db
+from inventario.inventario import Inventario
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'clave-segura'
+app.config['SECRET_KEY'] = 'mi_clave_secreta'
 
-# Configuración de la base de datos SQLite para SQLAlchemy
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-db_path = os.path.join(BASE_DIR, "instance", "inventario.db")
-os.makedirs(os.path.join(BASE_DIR, "instance"), exist_ok=True)
+# Inicializar base de datos e inventario
+init_db()
+inventario = Inventario()
+inventario.cargar_desde_db()
 
-app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{db_path}"
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-# Inicializar SQLAlchemy con la app
-db.init_app(app)
-
-# Inicializar repositorio e inventario (colecciones + SQLite)
-repo = ProductoRepository()
-inventario = Inventario(repo)
-
-@app.route("/")
-def index():
+# --- Rutas principales ---
+@app.route('/')
+def inicio():
     return render_template("index.html")
 
-# ===============================
-# PRODUCTOS CRUD (Inventario + SQLite)
-# ===============================
-@app.route("/productos", methods=["GET"])
-def productos_lista():
-    search = request.args.get("search")
-    if search:
-        productos = inventario.buscar_por_nombre(search)
-    else:
-        productos = inventario.listar_todos()
-    return render_template("productos/lista.html", productos=productos, search=search)
+@app.route('/usuario/<nombre>')
+def usuario(nombre):
+    return f'Bienvenido, {nombre}!'
 
-@app.route("/productos/formulario", defaults={"id": None}, methods=["GET", "POST"])
-@app.route("/productos/formulario/<int:id>", methods=["GET", "POST"])
-def productos_formulario(id):
-    producto = repo.obtener(id) if id else None
+@app.route('/contactos')
+def contact():
+    return render_template("contactos.html")
+
+@app.route('/about')
+def about():
+    return render_template("about.html")
+
+# --- CRUD Productos ---
+@app.route('/productos/nuevo', methods=['GET', 'POST'])
+def producto_nuevo():
+    form = ProductoForm()
+    if form.validate_on_submit():
+        nombre = form.nombre.data
+        descripcion = form.descripcion.data
+        cantidad = form.cantidad.data
+        precio = float(form.precio.data)
+
+        # Guardar en inventario (SQLite)
+        inventario.agregar_producto(nombre, descripcion, cantidad, precio)
+
+        # Sincronizar archivos
+        sincronizar_archivos()
+
+        flash('Producto agregado exitosamente', 'success')
+        return redirect(url_for('productos_listar'))
+    return render_template('producto_form.html', form=form, accion="nuevo")
+
+@app.route('/productos', methods=['GET', 'POST'])
+def productos_listar():
+    inventario.cargar_desde_db()
+    productos = list(inventario.productos.values())
+
+    # Manejo de búsqueda
+    if request.method == 'POST':
+        texto_busqueda = request.form.get('buscar', '').strip()
+        if texto_busqueda:
+            resultados = inventario.buscar_por_nombre(texto_busqueda)
+            productos = [inventario.productos[p[0]] for p in resultados]
+            flash(f'{len(productos)} producto(s) encontrado(s)', 'info')
+
+    return render_template('productos.html', productos=productos)
+
+@app.route('/productos/editar/<int:id>', methods=['GET', 'POST'])
+def producto_editar(id):
+    producto = inventario.productos.get(id)
+    if not producto:
+        flash('Producto no encontrado', 'danger')
+        return redirect(url_for('productos_listar'))
+    
     form = ProductoForm(obj=producto)
-
     if form.validate_on_submit():
-        if producto:
-            producto.nombre = form.nombre.data
-            producto.cantidad = form.cantidad.data
-            producto.precio = form.precio.data
-            try:
-                inventario.actualizar_producto(producto)
-                flash("Producto actualizado con éxito!", "success")
-                return redirect(url_for("productos_lista"))
-            except Exception as e:
-                flash(str(e), "danger")
-        else:
-            nuevo = Producto(
-                id=len(inventario._items)+1,
-                nombre=form.nombre.data,
-                cantidad=form.cantidad.data,
-                precio=form.precio.data
-            )
-            try:
-                inventario.agregar_producto(nuevo)
-                flash("Producto creado con éxito!", "success")
-                return redirect(url_for("productos_lista"))
-            except Exception as e:
-                flash(str(e), "danger")
+        nombre = form.nombre.data
+        descripcion = form.descripcion.data
+        cantidad = form.cantidad.data
+        precio = float(form.precio.data)
+        inventario.actualizar_producto(id, nombre, descripcion, cantidad, precio)
 
-    return render_template("productos/formulario.html", form=form, producto=producto)
+        # Sincronizar archivos
+        sincronizar_archivos()
 
-@app.route("/productos/delete/<int:id>", methods=["POST"])
-def productos_delete(id):
-    try:
-        inventario.eliminar_producto(id)
-        flash("Producto eliminado con éxito!", "danger")
-    except Exception as e:
-        flash(str(e), "danger")
-    return redirect(url_for("productos_lista"))
+        flash('Producto actualizado exitosamente', 'success')
+        return redirect(url_for('productos_listar'))
+    
+    return render_template('producto_form.html', form=form, accion="editar", producto=producto)
 
-# ===============================
-# USUARIOS CRUD (ORM SQLAlchemy)
-# ===============================
-@app.route("/usuarios")
-def usuarios_lista():
-    search = request.args.get("search")
-    if search:
-        usuarios = User.query.filter(User.nombre.like(f"%{search}%")).all()
-    else:
-        usuarios = User.query.all()
-    return render_template("usuarios/lista.html", usuarios=usuarios, search=search)
+@app.route('/productos/eliminar/<int:id>', methods=['POST'])
+def producto_eliminar(id):
+    inventario.eliminar_producto(id)
 
-@app.route("/usuarios/formulario", defaults={"id": None}, methods=["GET", "POST"])
-@app.route("/usuarios/formulario/<int:id>", methods=["GET", "POST"])
-def usuarios_formulario(id):
-    usuario = db.session.get(User, id) if id else None  # ✅ evita warning de Query.get
-    form = UsuarioForm(obj=usuario)  # ✅ rellena campos en edición
-    form._obj = usuario              # ✅ se guarda el objeto para validación de email
+    # Sincronizar archivos
+    sincronizar_archivos()
 
-    if form.validate_on_submit():
-        if usuario:
-            usuario.nombre = form.nombre.data
-            usuario.email = form.email.data
-            usuario.telefono = form.telefono.data
-            mensaje = "Usuario actualizado con éxito!"
-        else:
-            usuario = User(
-                nombre=form.nombre.data,
-                email=form.email.data,
-                telefono=form.telefono.data
-            )
-            db.session.add(usuario)
-            mensaje = "Usuario creado con éxito!"
+    flash('Producto eliminado exitosamente', 'success')
+    return redirect(url_for('productos_listar'))
 
-        try:
-            db.session.commit()
-            flash(mensaje, "success")
-            return redirect(url_for("usuarios_lista"))
-        except IntegrityError:
-            db.session.rollback()
-            flash("El correo electrónico ya está registrado. Usa otro diferente.", "danger")
-        except Exception:
-            db.session.rollback()
-            flash("Ocurrió un error inesperado. Intenta nuevamente.", "danger")
+# --- Nueva ruta para mostrar datos en todos los formatos ---
+@app.route('/datos')
+def mostrar_datos():
+    datos_txt = leer_de_txt()
+    datos_json = leer_de_json()
+    datos_csv = leer_de_csv()
+    inventario.cargar_desde_db()
+    datos_db = list(inventario.productos.values())
 
-    return render_template("usuarios/formulario.html", form=form, usuario=usuario)
+    return render_template(
+        'datos.html',
+        datos_txt=datos_txt,
+        datos_json=datos_json,
+        datos_csv=datos_csv,
+        datos_db=datos_db
+    )
 
-@app.route("/usuarios/delete/<int:id>", methods=["POST"])
-def usuarios_delete(id):
-    usuario = User.query.get_or_404(id)
-    db.session.delete(usuario)
-    db.session.commit()
-    flash("Usuario eliminado con éxito!", "danger")
-    return redirect(url_for("usuarios_lista"))
+# --- Funciones para Persistencia con Archivos ---
+def asegurar_directorio():
+    os.makedirs('inventario/data', exist_ok=True)
 
-# ===============================
-# CLIENTES, CATEGORÍAS, VENTAS (ORM SQLAlchemy)
-# ===============================
-# Aquí puedes replicar la misma estructura CRUD que en usuarios,
-# usando Cliente, Categoria y Venta desde orm_models y sus formularios.
+def sincronizar_archivos():
+    asegurar_directorio()
+    inventario.cargar_desde_db()
+    productos = list(inventario.productos.values())
 
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()  # Crear las tablas ORM si no existen
+    # TXT
+    with open('inventario/data/datos.txt', 'w', encoding='utf-8') as f:
+        for p in productos:
+            f.write(f'Nombre: {p.nombre}, Descripción: {p.descripcion}, Cantidad: {p.cantidad}, Precio: {p.precio}\n')
+
+    # JSON
+    datos_json = [{'nombre': p.nombre, 'descripcion': p.descripcion, 'cantidad': p.cantidad, 'precio': p.precio} for p in productos]
+    with open('inventario/data/datos.json', 'w', encoding='utf-8') as f:
+        json.dump(datos_json, f, indent=4, ensure_ascii=False)
+
+    # CSV
+    with open('inventario/data/datos.csv', 'w', newline='', encoding='utf-8') as f:
+        writer = csv.writer(f)
+        writer.writerow(['nombre', 'descripcion', 'cantidad', 'precio'])
+        for p in productos:
+            writer.writerow([p.nombre, p.descripcion, p.cantidad, p.precio])
+
+def leer_de_txt():
+    asegurar_directorio()
+    if not os.path.exists('inventario/data/datos.txt'):
+        return []
+    with open('inventario/data/datos.txt', 'r', encoding='utf-8') as f:
+        return f.readlines()
+
+def leer_de_json():
+    asegurar_directorio()
+    if not os.path.exists('inventario/data/datos.json') or os.path.getsize('inventario/data/datos.json') == 0:
+        return []
+    with open('inventario/data/datos.json', 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def leer_de_csv():
+    asegurar_directorio()
+    if not os.path.exists('inventario/data/datos.csv') or os.path.getsize('inventario/data/datos.csv') == 0:
+        return []
+    
+    datos = []
+    with open('inventario/data/datos.csv', 'r', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            datos.append(row)
+    return datos
+
+if __name__ == '__main__':
     app.run(debug=True)

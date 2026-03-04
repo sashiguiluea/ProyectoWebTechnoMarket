@@ -1,0 +1,3 @@
+Nombre: Flash memory, Descripción: Flash memory 64 GB, Cantidad: 10, Precio: 10000.0
+Nombre: CPU, Descripción: CPU, Cantidad: 10, Precio: 1200.0
+Nombre: Impresora Laser, Descripción: Impresora Samsun L2526, Cantidad: 10, Precio: 500.0

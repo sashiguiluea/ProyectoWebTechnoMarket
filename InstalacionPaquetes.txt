@@ -1,0 +1,33 @@
+#------------------------
+# Proyecto Web TecnoMarket
+# ---------------------------
+
+# Requisitos para iniciar el proyecto:
+
+# 1. Crear carpeta del proyecto:       mkdir Proyecto
+# 2. Ingresar a la carpeta:            cd Proyecto
+# 3. Instalar virtualenv:              pip install virtualenv
+# 4. Crear entorno virtual:            python -m venv venv   # Virtual Environment
+# 5. Activar entorno virtual:          venv\Scripts\activate   # Windows
+#                                      source venv/bin/activate   # Mac/Linux
+# 6. Instalar Flask:                   pip install flask
+# 7. Instala el paquete flask_sqlalchemy:   pip install flask_sqlalchemy
+# 8. instalada la librería Flask-WTF para validar formularios:    pip install flask-wtf
+# 9. Instala esto es obligatorio para que el validador Email() no falle: pip install email_validator
+
+# 10. Instalar para desplegar en render mediante el archivo Procfile: pip install gunicorn
+# 11. Crear un archivo requirements.txt para registrar tus dependencias:  pip freeze > requirements.txt
+# 12. Ejecutar la aplicación Flask:     python app.py
+# 13. Abrir navegador y acceder a:     http://localhost:5000/
+
+#-----------------------------------------------------------------
+# Adicional si deseas pasar a otra pc o a una nueva versión python, 
+# como ya tienes creado un archivo requirements.txt para registrar 
+# tus dependencias, solo se debe instalar tus requerimientos 
+# de paquetes del proyecto para poder utilizar.
+# ----------------------------------------------------------------
+# 1. Instala requirements.txt: pip install -r requirements.txt
+
+# ----------------------------------------------------------------
+# Consultar la versión de Flask instalada en tu entorno de Python.
+# Consultar la versión de Flask instalada: python -m flask --version

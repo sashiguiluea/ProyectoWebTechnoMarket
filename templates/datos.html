@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Datos Persistidos{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Datos Persistidos</h2>
+
+    <h3>📄 TXT</h3>
+    <pre>
+        {% for linea in datos_txt %}
+            {{ linea }}
+        {% else %}
+            No hay datos en TXT.
+        {% endfor %}
+    </pre>
+
+    <h3>🗂️ JSON</h3>
+    <ul>
+        {% for item in datos_json %}
+            <li>{{ item.nombre }} - {{ item.descripcion }} - Cantidad: {{ item.cantidad }} - Precio: {{ item.precio }}</li>
+        {% else %}
+            <li>No hay datos en JSON.</li>
+        {% endfor %}
+    </ul>
+
+    <h3>📊 CSV</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in datos_csv %}
+            <tr>
+                <td>{{ fila.nombre }}</td>
+                <td>{{ fila.descripcion }}</td>
+                <td>{{ fila.cantidad }}</td>
+                <td>{{ fila.precio }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No hay datos en CSV.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>🗄️ SQLite (Inventario)</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for producto in datos_db %}
+            <tr>
+                <td>{{ producto.id }}</td>
+                <td>{{ producto.nombre }}</td>
+                <td>{{ producto.descripcion }}</td>
+                <td>{{ producto.cantidad }}</td>
+                <td>{{ producto.precio }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No hay productos en la base de datos.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
