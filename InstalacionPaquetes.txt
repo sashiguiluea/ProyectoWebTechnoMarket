@@ -1,5 +1,5 @@
-#------------------------
-# Proyecto Web TecnoMarket
+------------------------
+# Proyecto ALMACEN_DE_ROPA
 # ---------------------------
 
 # Requisitos para iniciar el proyecto:
@@ -14,11 +14,20 @@
 # 7. Instala el paquete flask_sqlalchemy:   pip install flask_sqlalchemy
 # 8. instalada la librería Flask-WTF para validar formularios:    pip install flask-wtf
 # 9. Instala esto es obligatorio para que el validador Email() no falle: pip install email_validator
+pip install mysql-connector-python
 
-# 10. Instalar para desplegar en render mediante el archivo Procfile: pip install gunicorn
-# 11. Crear un archivo requirements.txt para registrar tus dependencias:  pip freeze > requirements.txt
-# 12. Ejecutar la aplicación Flask:     python app.py
-# 13. Abrir navegador y acceder a:     http://localhost:5000/
+Los demas no son necesario para este trabajo.
+
+#7. Instala el paquete python-dotenv  pip install python-dotenv
+# 8. Ver información como versión      pip show python-dotenv
+# 9. Instala el paquete flask-login:   pip install flask-login
+No necesito # 10. Instala el paquete flask_sqlalchemy:   pip install flask_sqlalchemy
+No necesito # 11. Instala el paquete pymysql:        pip install pymysql
+# 11. Instala el paquete flask-mysqldb:  pip install flask-mysqldb
+No necesito # 10. Instala el paquete mysql-connector-python:   pip install mysql-connector-python
+# 12. Crear un archivo requirements.txt para registrar tus dependencias:  pip freeze > requirements.txt
+# 13. Ejecutar la aplicación Flask:     python app.py
+# 14. Abrir navegador y acceder a:     http://localhost:5000/
 
 #-----------------------------------------------------------------
 # Adicional si deseas pasar a otra pc o a una nueva versión python, 

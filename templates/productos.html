@@ -31,8 +31,8 @@
                 <td>{{ producto.cantidad }}</td>
                 <td>${{ "%.2f"|format(producto.precio) }}</td>
                 <td>
-                    <a href="{{ url_for('producto_editar', id=producto.id) }}" class="btn btn-warning btn-sm">✏️ Editar</a>
-                    <form method="POST" action="{{ url_for('producto_eliminar', id=producto.id) }}" style="display:inline;">
+                    <a href="{{ url_for('producto_editar', id_producto=producto.id_producto) }}" class="btn btn-warning btn-sm">✏️ Editar</a>
+                    <form method="POST" action="{{ url_for('producto_eliminar', id_producto=producto.id_producto) }}" style="display:inline;">
                         <button type="submit" class="btn btn-danger btn-sm">🗑️ Eliminar</button>
                     </form>
                 </td>

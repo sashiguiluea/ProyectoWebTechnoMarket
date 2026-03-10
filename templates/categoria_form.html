@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar Categoría' if accion == 'editar' else 'Nueva Categoría' }}{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white">
+      {{ 'Editar Categoría' if accion == 'editar' else 'Nueva Categoría' }}
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.nombre.label(class="form-label") }}
+          {{ form.nombre(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.marca.label(class="form-label") }}
+          {{ form.marca(class="form-control") }}
+        </div>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-success me-2">
+            {{ 'Actualizar' if accion == 'editar' else 'Guardar' }}
+          </button>
+          <a href="{{ url_for('categorias_listar') }}" class="btn btn-secondary">
+            Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

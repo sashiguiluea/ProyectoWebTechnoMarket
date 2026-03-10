@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Editar Producto' if accion == 'editar' else 'Nuevo Producto' }}{% endblock %}
 {% block content %}
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
     <h2>{{ 'Editar Producto' if accion == 'editar' else 'Nuevo Producto' }}</h2>
-    <form method="POST">
+    <form method="POST" class="needs-validation" novalidate>
         {{ form.hidden_tag() }}
         <div class="mb-3">
             {{ form.nombre.label(class="form-label") }}
@@ -21,10 +21,19 @@
             {{ form.precio.label(class="form-label") }}
             {{ form.precio(class="form-control") }}
         </div>
-        <button type="submit" class="btn btn-success">
-            {{ 'Actualizar' if accion == 'editar' else 'Guardar' }}
-        </button>
-        <a href="{{ url_for('productos_listar') }}" class="btn btn-secondary">Cancelar</a>
+        <div class="mb-3">
+            {{ form.id_categoria.label(class="form-label") }}
+            {{ form.id_categoria(class="form-select") }}
+        </div>
+        <!-- Botones juntos -->
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success me-2">
+                {{ 'Actualizar' if accion == 'editar' else 'Guardar' }}
+            </button>
+            <a href="{{ url_for('productos_listar') }}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
     </form>
 </div>
 {% endblock %}

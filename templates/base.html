@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +16,7 @@
 <header>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="#">TechnoMarket</a>
+            <a class="navbar-brand" href="{{ url_for('inicio') }}">TechnoMarket</a>
             <!-- Botón hamburguesa para móviles -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,9 +27,31 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('inicio') }}">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">Acerca de</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}">Contacto</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('productos_listar') }}">Listar Productos</a></li> 
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('mostrar_datos') }}">Datos Persistidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contactos') }}">Contacto</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('productos_listar') }}">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('categorias_listar') }}">Categorías</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('usuarios_listar') }}">Usuarios</a></li>
+                </ul>
+                <!-- Opciones dinámicas según sesión -->
+                <ul class="navbar-nav ms-auto">
+                    {% if session.get('usuario') %}
+                        <li class="nav-item">
+                            <span class="navbar-text text-white me-3">
+                                Bienvenido, {{ session['usuario'] }}
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">
+                                <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+                            </a>
+                        </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>
@@ -37,12 +59,22 @@
 </header>
 
 <main class="container my-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
     {% block content %}
     {% endblock %}
 </main>
 
 <footer class="bg-dark text-white text-center py-3">
-    <p>&copy; 2026 TechnoMarket, Proyecto Web con Fines Educativos. Todos los derechos reservados por autor: Andrés Shigui.</p>
+    <p>&copy; 2026 TechnoMarket - Sistema de Gestión de Ventas, proyecto Web con fines educativos. Desarrollado por autor: Andrés Shigui.</p>
 </footer>
 
 <!-- Bootstrap JS -->

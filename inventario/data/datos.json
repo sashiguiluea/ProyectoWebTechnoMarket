@@ -1,7 +1,7 @@
 [
     {
         "nombre": "Flash memory",
-        "descripcion": "Flash memory 64 GB",
+        "descripcion": "Flash memory 32 GB",
         "cantidad": 10,
         "precio": 10000.0
     },
@@ -16,5 +16,11 @@
         "descripcion": "Impresora Samsun L2526",
         "cantidad": 10,
         "precio": 500.0
+    },
+    {
+        "nombre": "Teclado",
+        "descripcion": "Teclado Samsun",
+        "cantidad": 10,
+        "precio": 10.0
     }
 ]
