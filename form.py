@@ -14,12 +14,6 @@ class CategoriaForm(FlaskForm):
     nombre = StringField('Nombre de la categoría', validators=[DataRequired(), Length(min=2, max=100)])
     marca = StringField('Marca', validators=[Length(max=100)])
     submit = SubmitField('Guardar Categoría')
-
-'''class UsuarioForm(FlaskForm):
-    nombre = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=100)])
-    email = StringField('Email', validators=[DataRequired()])
-    password = StringField('Contraseña', validators=[DataRequired(), Length(min=6)])
-    submit = SubmitField('Guardar Usuario')'''
     
 class UsuarioForm(FlaskForm):
     nombre = StringField('Nombre', validators=[DataRequired()])
