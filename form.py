@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import DateField, StringField, DecimalField, SubmitField, IntegerField, SelectField
-from wtforms.validators import DataRequired, Length, NumberRange
+from wtforms import DateField, StringField, DecimalField, SubmitField, IntegerField, SelectField, PasswordField
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional
 
 class ProductoForm(FlaskForm):
     nombre = StringField('Nombre del producto', validators=[DataRequired(), Length(min=2, max=200)])
@@ -15,11 +15,17 @@ class CategoriaForm(FlaskForm):
     marca = StringField('Marca', validators=[Length(max=100)])
     submit = SubmitField('Guardar Categoría')
 
-class UsuarioForm(FlaskForm):
+'''class UsuarioForm(FlaskForm):
     nombre = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=100)])
     email = StringField('Email', validators=[DataRequired()])
     password = StringField('Contraseña', validators=[DataRequired(), Length(min=6)])
-    submit = SubmitField('Guardar Usuario')
+    submit = SubmitField('Guardar Usuario')'''
+    
+class UsuarioForm(FlaskForm):
+    nombre = StringField('Nombre', validators=[DataRequired()])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    password = PasswordField('Contraseña', validators=[Optional()])  # ← vacío por defecto
+    submit = SubmitField('Guardar')
 
 class ClienteForm(FlaskForm):
     nombre = StringField('Nombre', validators=[DataRequired(), Length(min=2, max=100)])
