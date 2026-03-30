@@ -2,38 +2,65 @@
 {% block title %}{{ 'Editar Producto' if accion == 'editar' else 'Nuevo Producto' }}{% endblock %}
 {% block content %}
 <div class="container mt-4 mb-5">
-    <h2>{{ 'Editar Producto' if accion == 'editar' else 'Nuevo Producto' }}</h2>
-    <form method="POST" class="needs-validation" novalidate>
+  <div class="card shadow">
+    <div class="card-header bg-primary text-white">
+      {{ 'Editar Producto' if accion == 'editar' else 'Nuevo Producto' }}
+    </div>
+    <div class="card-body">
+      <form method="POST">
         {{ form.hidden_tag() }}
+
         <div class="mb-3">
-            {{ form.nombre.label(class="form-label") }}
-            {{ form.nombre(class="form-control") }}
+          {{ form.nombre.label(class="form-label") }}
+          {{ form.nombre(class="form-control" + (" is-invalid" if form.nombre.errors else ""), placeholder="Ej: Laptop HP") }}
+          {% for error in form.nombre.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
         </div>
+
         <div class="mb-3">
-            {{ form.descripcion.label(class="form-label") }}
-            {{ form.descripcion(class="form-control") }}
+          {{ form.descripcion.label(class="form-label") }}
+          {{ form.descripcion(class="form-control" + (" is-invalid" if form.descripcion.errors else ""), placeholder="Ej: Laptop con procesador Intel i7") }}
+          {% for error in form.descripcion.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
         </div>
+
         <div class="mb-3">
-            {{ form.cantidad.label(class="form-label") }}
-            {{ form.cantidad(class="form-control") }}
+          {{ form.cantidad.label(class="form-label") }}
+          {{ form.cantidad(class="form-control" + (" is-invalid" if form.cantidad.errors else "")) }}
+          {% for error in form.cantidad.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
         </div>
+
         <div class="mb-3">
-            {{ form.precio.label(class="form-label") }}
-            {{ form.precio(class="form-control") }}
+          {{ form.precio.label(class="form-label") }}
+          {{ form.precio(class="form-control" + (" is-invalid" if form.precio.errors else "")) }}
+          {% for error in form.precio.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
         </div>
+
         <div class="mb-3">
-            {{ form.id_categoria.label(class="form-label") }}
-            {{ form.id_categoria(class="form-select") }}
+          {{ form.id_categoria.label(class="form-label") }}
+          {{ form.id_categoria(class="form-select" + (" is-invalid" if form.id_categoria.errors else "")) }}
+          {% for error in form.id_categoria.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
         </div>
-        <!-- Botones juntos -->
+
         <div class="mt-4">
-            <button type="submit" class="btn btn-success me-2">
-                {{ 'Actualizar' if accion == 'editar' else 'Guardar' }}
-            </button>
-            <a href="{{ url_for('productos_listar') }}" class="btn btn-secondary">
-                Cancelar
-            </a>
+          <button type="submit" class="btn btn-success me-2">
+            {{ 'Actualizar' if accion == 'editar' else 'Guardar' }}
+          </button>
+          <a href="{{ url_for('productos_listar') }}" class="btn btn-secondary">
+            Cancelar
+          </a>
         </div>
-    </form>
+
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}

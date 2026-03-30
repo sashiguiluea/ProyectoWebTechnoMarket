@@ -1,17 +1,84 @@
 {% extends "base.html" %}
 {% block title %}Inicio{% endblock %}
+
 {% block content %}
-<div class="container mt-4 mb-5">
-  <div class="card shadow">
-    <div class="card-body text-center">
-      {% if session.get('usuario') %}
-        <h2 class="text-success">¡Bienvenido, {{ session['usuario'] }}!</h2>
-        <p class="lead">Accede al <a href="{{ url_for('panel') }}" class="btn btn-outline-primary">Panel de Administración</a> para gestionar tu sistema.</p>
+
+<!-- Hero Section -->
+<section class="hero d-flex align-items-center text-center bg-dark text-light py-5">
+  <div class="container">
+    <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">
+      Bienvenido a <span class="text-primary">TECHNOMARKET</span>
+    </h1>
+      <p class="lead mb-4 animate__animated animate__fadeInUp">
+      🖥️ Soluciones tecnológicas confiables, 💼 precios competitivos y 🚚 entregas seguras.<br>
+      Innovación y calidad al servicio de tu negocio y hogar.
+      </p>
+    <div class="d-flex justify-content-center gap-3">
+      <!-- Usa el endpoint correcto -->
+      <a href="{{ url_for('reporte_productos') }}" class="btn btn-primary btn-lg shadow">
+        🛒 Explorar Tienda
+      </a>
+      <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg shadow">
+        ℹ️ Conócenos
+      </a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('panel') }}" class="btn btn-success btn-lg shadow">
+          ⚙️ Panel de Administración
+        </a>
       {% else %}
-        <h2 class="text-primary">Bienvenido a TechnoMarket</h2>
-        <p class="lead">Por favor <a href="{{ url_for('login') }}" class="btn btn-outline-success">Inicia sesión</a> para acceder al panel de administración.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-success btn-lg shadow">
+          🔑 Inicia Sesión
+        </a>
       {% endif %}
     </div>
   </div>
-</div>
+</section>
+
+<!-- Categorías -->
+<section class="container py-5">
+  <h2 class="text-center mb-4">Tecnología que se adapta a ti</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <img src="{{ url_for('static', filename='img/computadora.jpg') }}" alt="Computadoras" class="card-img-top">
+        <div class="card-body text-center">
+          <h5 class="card-title">Computadoras</h5>
+          <p class="card-text">Potencia y diseño para tus proyectos personales y profesionales.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <img src="{{ url_for('static', filename='img/laptop.jpg') }}" alt="Laptops" class="card-img-top">
+        <div class="card-body text-center">
+          <h5 class="card-title">Laptops</h5>
+          <p class="card-text">Ligeras, rápidas y con batería de larga duración para acompañarte a todas partes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <img src="{{ url_for('static', filename='img/accesorios.webp') }}" alt="Accesorios" class="card-img-top">
+        <div class="card-body text-center">
+          <h5 class="card-title">Accesorios</h5>
+          <p class="card-text">Complementa tu experiencia tecnológica con accesorios de alta calidad.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Beneficios -->
+<section class="bg-light py-5">
+  <div class="container text-center">
+    <h2 class="mb-4">¿Por qué elegirnos?</h2>
+    <div class="row g-4">
+      <div class="col-md-3"><h3>🖥️</h3><p>Productos garantizados</p></div>
+      <div class="col-md-3"><h3>💵</h3><p>Precios competitivos</p></div>
+      <div class="col-md-3"><h3>🚚</h3><p>Envíos rápidos</p></div>
+      <div class="col-md-3"><h3>🔧</h3><p>Soporte técnico</p></div>
+    </div>
+  </div>
+</section>
+
 {% endblock %}

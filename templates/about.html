@@ -1,7 +1,105 @@
 {% extends "base.html" %}
-{% block title%} Acerca de mi proyecto {%endblock%}
+{% block title %}Acerca de TechnoMarket{% endblock %}
 
 {% block content %}
-    <h2> Acerca de mi proyecto </h2>
-    <p> Este proyecto es una aplicación web desarrollada con Flask. El objetivo es aprender a crear aplicaciones web dinámicas utilizando Python y Flask. En esta sección puedes encontrar información sobre el proyecto, su propósito y cómo se desarrolló. </p>
+
+<!-- Hero / Presentación -->
+<section class="py-5 hero-about">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="display-5 fw-bold mb-3">
+          Sobre <span class="text-primary">TechnoMarket</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+          <strong>TechnoMarket</strong> es tu tienda especializada en equipos de cómputo, periféricos y accesorios.
+          Desde nuestros inicios trabajamos para ofrecer tecnología de calidad con un servicio técnico confiable.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('reporte_productos') }}" class="btn btn-primary btn-lg">Ver productos</a>
+        </div>
+
+        <div class="mt-4">
+          <span class="text-muted me-2">Síguenos:</span>
+          <a class="btn btn-outline-secondary btn-sm me-2"
+             href="https://www.facebook.com/profile.php?id=100069446565851" target="_blank" rel="noopener">
+            Facebook
+          </a>
+          <a class="btn btn-outline-secondary btn-sm"
+             href="https://www.instagram.com/shiguiandres/" target="_blank" rel="noopener">
+            Instagram
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <img src="{{ url_for('static', filename='img/administrador.jpg') }}"
+             class="img-fluid rounded-4 shadow" alt="Equipo TechnoMarket">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Valores / Diferenciales -->
+<section class="container py-5">
+  <h2 class="text-center mb-4">¿Por qué elegirnos?</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm border-0 rounded-4">
+        <div class="card-body text-center">
+          <div class="fs-1 mb-3">💡</div>
+          <h5 class="card-title">Innovación</h5>
+          <p class="card-text text-muted">
+            Traemos lo último en tecnología para estudiantes, profesionales y empresas.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm border-0 rounded-4">
+        <div class="card-body text-center">
+          <div class="fs-1 mb-3">✅</div>
+          <h5 class="card-title">Calidad garantizada</h5>
+          <p class="card-text text-muted">
+            Productos originales y soporte técnico especializado para que compres con confianza.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm border-0 rounded-4">
+        <div class="card-body text-center">
+          <div class="fs-1 mb-3">🤝</div>
+          <h5 class="card-title">Atención cercana</h5>
+          <p class="card-text text-muted">
+            Te asesoramos antes y después de tu compra para que elijas justo lo que necesitas.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / Contacto -->
+<section class="container pb-5" id="contacto">
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h4 class="mb-2">¿Tienes preguntas o necesitas asesoría?</h4>
+          <p class="text-muted mb-0">
+            Estamos listos para ayudarte a elegir tu próximo equipo o accesorio.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <a href="{{ url_for('reporte_productos') }}" class="btn btn-primary btn-lg">
+            Explorar catálogo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 {% endblock %}

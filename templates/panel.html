@@ -7,7 +7,7 @@
       Panel de Administración
     </div>
     <div class="card-body">
-      <h4 class="mb-4">Bienvenido, {{ session['usuario'] }}</h4>
+      <h4 class="mb-4">Bienvenido, {{ current_user.username }}</h4>
       <p>Selecciona un módulo para gestionar:</p>
       <div class="row">
         <!-- Productos -->

@@ -1,7 +1,7 @@
 # clase producto
 
 class Producto:
-    def __init__(self, id_producto=None, nombre='', descripcion='', cantidad=0, precio=0, id_categoria=None):
+    def __init__(self, id_producto, nombre, descripcion, cantidad, precio, id_categoria):
         self.id_producto = id_producto
         self.nombre = nombre
         self.descripcion = descripcion

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Detalle de Venta{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+  <h2>Detalle de Venta #{{ id_venta }}</h2>
+  <form method="POST" class="mb-4">
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-4">{{ form.id_producto.label }} {{ form.id_producto(class="form-select") }}</div>
+      <div class="col-md-3">{{ form.cantidad.label }} {{ form.cantidad(class="form-control") }}</div>
+      <div class="col-md-3">{{ form.precio_unitario.label }} {{ form.precio_unitario(class="form-control") }}</div>
+      <div class="col-md-2 d-flex align-items-end">
+        {{ form.submit(class="btn btn-success w-100") }}
+      </div>
+    </div>
+  </form>
+
+  <table class="table table-striped shadow">
+    <thead class="table-dark">
+      <tr>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Precio Unitario</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in detalles %}
+      <tr>
+        <td>{{ d.producto }}</td>
+        <td>{{ d.cantidad }}</td>
+        <td>${{ d.precio_unitario }}</td>
+        <td>${{ d.subtotal }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
