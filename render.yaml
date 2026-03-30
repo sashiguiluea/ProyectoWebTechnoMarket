@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: techstore-mysql
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: SECRET_KEY
+        value: ${SECRET_KEY}
+      - key: MYSQL_USER
+        value: ${MYSQL_USER}
+      - key: MYSQL_PASSWORD
+        value: ${MYSQL_PASSWORD}
+      - key: MYSQL_HOST
+        value: ${MYSQL_HOST}
+      - key: MYSQL_DB
+        value: ${MYSQL_DB}

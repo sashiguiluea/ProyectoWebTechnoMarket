@@ -2,7 +2,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: 'Roboto', Arial, sans-serif;
 }
 
 body {
@@ -10,20 +10,52 @@ body {
     color: #333;
 }
 
-
+/* ==================== MAIN ==================== */
 main {
     padding: 20px;
-    padding-bottom: 10px; /* espacio extra para no chocar con el footer */
+    padding-bottom: 90px;
 }
 
+/* ==================== NAVBAR - COLOR AZUL ==================== */
+nav.navbar.bg-dark {
+    background-color: #0078D7 !important;
+}
 
+.navbar-dark .nav-link:hover,
+.navbar-dark .navbar-brand:hover,
+.navbar-dark .navbar-nav .nav-link:hover {
+    color: #f4f4f4 !important;
+    transition: color 0.3s ease;
+}
+
+.navbar-dark .navbar-text:hover {
+    color: #00bfff !important;
+}
+
+.navbar-dark .nav-link i:hover {
+    color: #00bfff !important;
+}
+
+/* ==================== FOOTER ==================== */
 footer {
     background-color: #333;
     color: #fff;
     text-align: center;
-    padding: 10px;
+    padding: 15px 10px;
     position: fixed;
     width: 100%;
     bottom: 0;
+    z-index: 1030;
 }
 
+/* ==================== ALERTAS ==================== */
+.alert {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 576px) {
+    main {
+        padding: 15px;
+        padding-bottom: 100px;
+    }
+}

@@ -11,12 +11,13 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
 <header>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="{{ url_for('inicio') }}">TechnoMarket</a>
+            <a class="navbar-brand" href="{{ url_for('inicio') }}"><i class="fa-solid fa-store me-2"></i>TechnoMarket</a>
             <!-- Botón hamburguesa para móviles -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,12 +26,12 @@
             <!-- Menú colapsable -->
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('inicio') }}">Inicio</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">Acerca de</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contactos') }}">Contacto</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('productos_listar') }}">Productos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('categorias_listar') }}">Categorías</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('usuarios_listar') }}">Usuarios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('inicio') }}"><i class="fa fa-home me-1"></i>Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="fa fa-info-circle me-1"></i>Acerca de</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('contactos') }}"><i class="fa fa-envelope me-1"></i>Contacto</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('productos_listar') }}"><i class="fa fa-box me-1"></i>Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('categorias_listar') }}"><i class="fa fa-tags me-1"></i>Categorías</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('usuarios_listar') }}"><i class="fa fa-users me-1"></i>Usuarios</a></li>
                 </ul>
                 <!-- Opciones dinámicas según sesión -->
                 <ul class="navbar-nav ms-auto">
@@ -74,7 +75,14 @@
 </main>
 
 <footer class="bg-dark text-white text-center py-3">
-    <p>&copy; 2026 TechnoMarket - Sistema de Gestión de Ventas, proyecto Web con fines educativos. Desarrollado por autor: Andrés Shigui.</p>
+    <div class="container">
+        <p class="mb-1 fw-semibold">&copy; 2026 TechnoMarket | Ambato - Ecuador | +593 99 700 7220</p>
+        <div>
+            <a href="https://www.facebook.com/TechnoMarket" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.twitter.com/TechnoMarket" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.instagram.com/TechnoMarket" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
 </footer>
 
 <!-- Bootstrap JS -->

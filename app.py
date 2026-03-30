@@ -1,17 +1,61 @@
 from datetime import timedelta
 
-from flask import Flask, render_template, request, redirect, url_for, flash
-from models.usuario import Usuario
-from models.producto import Producto
-from models.categoria import Categoria
-from models.cliente import Cliente
-from models.venta import Venta
-from form import ProductoForm, CategoriaForm, UsuarioForm, ClienteForm, VentaForm
+from flask import Config, Flask, render_template, request, redirect, url_for, flash
+
 from Conexion.conexion import get_db_connection
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from config import Config
 
+# --- formularios ---
+from forms.categoria_form import CategoriaForm
+from forms.producto_form import ProductoForm
+from forms.usuario_form import UsuarioForm
+from forms.cliente_form import ClienteForm
+from forms.venta_form import VentaForm
+from forms.detalleventa_form import DetalleVentaForm
+
+# --- servicios ---
+from services.producto import *
+from services.categoria import *
+from services.usuario import *
+from services.cliente import *
+from services.venta import *
+from services.detalleventa import *
+
+# En vez de esto:
+# from services.producto import *
+# from services.categoria import *
+# from services.usuario import *
+# from services.cliente import *
+
+# Usa esto:
+import services.producto as svc_producto
+import services.categoria as svc_categoria
+import services.usuario as svc_usuario
+import services.cliente as svc_cliente
+import services.venta as svc_venta
+import services.detalleventa as svc_detalleventa
+
+# --- Imports para PDF ---
+from flask import send_file
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+from reportlab.lib import colors
+from io import BytesIO
+
+# --- Librerías para PDF ---
+from flask import send_file
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from io import BytesIO
+from datetime import datetime
+import os
+# --- Configuración Flask ---
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'mi_clave_secreta'
+app.config.from_object(Config)  # ← carga todo desde config.py
+
 
 # Endurecer cookies/sesión
 app.config.update(
@@ -32,10 +76,10 @@ def add_no_cache_headers(resp):
     return resp
 
 # Configuración de conexión MySQL
-app.config['MYSQL_HOST'] = 'localhost'
-app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = ''
-app.config['MYSQL_DATABASE'] = 'tienda_tech'
+#app.config['MYSQL_HOST'] = 'localhost'
+#app.config['MYSQL_USER'] = 'root'
+#app.config['MYSQL_PASSWORD'] = ''
+#app.config['MYSQL_DATABASE'] = 'megacompu'
 
 # --- Login Manager ---
 login_manager = LoginManager()
@@ -45,7 +89,7 @@ login_manager.login_view = 'login'
 # --- Función para cargar el usuario actual ---
 @login_manager.user_loader
 def load_user(user_id):
-    return Usuario.obtener_objeto_por_id(user_id)
+    return obtener_objeto_por_id(user_id)
 
 # --- Funciones auxiliares ---
 def cargar_categorias():
@@ -66,6 +110,15 @@ def cargar_clientes():
     conn.close()
     return [(c['id_cliente'], c['nombre']) for c in clientes]
 
+def cargar_productos():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT id_producto, nombre FROM productos")
+    productos = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return [(p['id_producto'], p['nombre']) for p in productos]
+
 # --- Rutas principales ---
 @app.route('/')
 def inicio():
@@ -85,15 +138,15 @@ def login():
     if request.method == 'POST':
         email = request.form['email']
         password = request.form['password']
-        usuario = Usuario.obtener_por_email(email)
+        usuario = obtener_por_email(email)
         if usuario and usuario.validar_password(password):
             login_user(usuario)   # ahora usamos Flask-Login
             flash('Login exitoso','success')
             return redirect(url_for('panel'))
         else:
             flash('Credenciales incorrectas','danger')
-    return render_template('login.html')
-
+    return render_template('auth/login.html')
+# --- LOGOUT ---
 @app.route('/logout')
 @login_required
 def logout():
@@ -111,8 +164,10 @@ def panel():
 @app.route('/productos')
 @login_required
 def productos_listar():
-    productos = Producto.obtener_todos()
-    return render_template('productos.html', productos=productos)
+    page = request.args.get('page', 1, type=int)
+    per_page = 5
+    productos, total_pages = svc_producto.obtener_todas(page, per_page)
+    return render_template('productos/listar.html', productos=productos, page=page, total_pages=total_pages)
 
 @app.route('/productos/nuevo', methods=['GET','POST'])
 @login_required
@@ -120,7 +175,7 @@ def producto_nuevo():
     form = ProductoForm()
     form.id_categoria.choices = cargar_categorias()
     if form.validate_on_submit():
-        Producto.insertar(
+        svc_producto.insertar(
             form.nombre.data,
             form.descripcion.data,
             form.cantidad.data,
@@ -129,16 +184,16 @@ def producto_nuevo():
         )
         flash('Producto agregado','success')
         return redirect(url_for('productos_listar'))
-    return render_template('producto_form.html', form=form, accion="nuevo")
+    return render_template('productos/formulario.html', form=form, accion="nuevo")
 
 @app.route('/productos/editar/<int:id_producto>', methods=['GET','POST'])
 @login_required
 def producto_editar(id_producto):
-    producto = Producto.obtener_por_id(id_producto)
+    producto = svc_producto.obtener_por_id(id_producto)
     form = ProductoForm(data=producto)
     form.id_categoria.choices = cargar_categorias()
     if form.validate_on_submit():
-        Producto.actualizar(
+        svc_producto.actualizar(
             id_producto,
             form.nombre.data,
             form.descripcion.data,
@@ -148,63 +203,260 @@ def producto_editar(id_producto):
         )
         flash('Producto actualizado','success')
         return redirect(url_for('productos_listar'))
-    return render_template('producto_form.html', form=form, producto=producto, accion="editar")
+    return render_template('productos/formulario.html', form=form, producto=producto, accion="editar")
 
 @app.route('/productos/eliminar/<int:id_producto>')
 @login_required
 def producto_eliminar(id_producto):
-    Producto.eliminar(id_producto)
+    svc_producto.eliminar(id_producto)
     flash('Producto eliminado','info')
     return redirect(url_for('productos_listar'))
+
+# PDF con ReportLab
+# --- Reporte PDF de Productos ---
+@app.route('/productos/reporte')
+@login_required
+def reporte_productos():
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+
+    styles = getSampleStyleSheet()
+
+    # 🎨 Estilos
+    estilo_titulo = ParagraphStyle(
+        name='Titulo',
+        fontSize=18,
+        alignment=1,
+        spaceAfter=10
+    )
+
+    estilo_subtitulo = ParagraphStyle(
+        name='Subtitulo',
+        fontSize=12,
+        alignment=1,
+        spaceAfter=20
+    )
+
+    estilo_fecha = ParagraphStyle(
+        name='Fecha',
+        fontSize=9,
+        alignment=2,
+        spaceAfter=10
+    )
+
+    # 🖼️ LOGO
+    ruta_logo = os.path.join('static', 'img', 'logo.png')
+
+    elementos = []
+
+    if os.path.exists(ruta_logo):
+        logo = Image(ruta_logo, width=80, height=80)
+        logo.hAlign = 'CENTER'
+        elementos.append(logo)
+
+    # 🏢 ENCABEZADO
+    titulo = Paragraph("REPORTE DE PRODUCTOS", estilo_titulo)
+    subtitulo = Paragraph("Sistema de Gestión - Ventas TechnoMarket S.A.", estilo_subtitulo)
+    fecha = Paragraph(f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')}", estilo_fecha)
+
+    elementos.append(titulo)
+    elementos.append(subtitulo)
+    elementos.append(fecha)
+    elementos.append(Spacer(1, 10))
+
+    # 📊 DATOS
+    productos = svc_producto.obtener_todos()
+
+    data = [['ID', 'Nombre', 'Precio', 'Cantidad']]
+
+    for p in productos:
+        data.append([
+            p['id_producto'],
+            p['nombre'],
+            f"${p['precio']:,.2f}",
+            p['cantidad']
+        ])
+
+    # 📋 TABLA
+    tabla = Table(data, hAlign='CENTER')
+
+    tabla.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2E86C1')),
+        ('TEXTCOLOR',(0,0),(-1,0),colors.white),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+
+        ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+        ('ALIGN',(0,0),(-1,-1),'CENTER'),
+
+        ('BACKGROUND', (0,1), (-1,-1), colors.whitesmoke),
+    ]))
+
+    elementos.append(tabla)
+
+    # 🧾 PIE DE PÁGINA
+    elementos.append(Spacer(1, 20))
+    pie = Paragraph("Reporte generado automáticamente por el sistema", styles['Normal'])
+    elementos.append(pie)
+
+    # 📄 GENERAR PDF
+    doc.build(elementos)
+
+    buffer.seek(0)
+
+    return send_file(buffer, download_name="reporte_productos.pdf", as_attachment=True)
 
 # --- CRUD Categorías ---
 @app.route('/categorias')
 @login_required
 def categorias_listar():
-    categorias = Categoria.obtener_todas()
-    return render_template('categorias.html', categorias=categorias)
+    page = request.args.get('page', 1, type=int)
+    categorias, total_pages = svc_categoria.obtener_todas(page=page, per_page=5)
+    return render_template("categorias/listar.html", categorias=categorias, page=page, total_pages=total_pages)
 
 @app.route('/categorias/nuevo', methods=['GET','POST'])
 @login_required
 def categoria_nueva():
     form = CategoriaForm()
     if form.validate_on_submit():
-        Categoria.insertar(form.nombre.data, form.marca.data)
+        svc_categoria.insertar(
+            form.nombre.data, 
+            form.marca.data
+        )
         flash('Categoría agregada','success')
         return redirect(url_for('categorias_listar'))
-    return render_template('categoria_form.html', form=form, accion="nuevo")
+    return render_template('categorias/formulario.html', form=form, accion="nuevo")
 
 @app.route('/categorias/editar/<int:id_categoria>', methods=['GET','POST'])
 @login_required
 def categoria_editar(id_categoria):
-    categoria = Categoria.obtener_por_id(id_categoria)
+    categoria = svc_categoria.obtener_por_id(id_categoria)
     form = CategoriaForm(data=categoria)
     if form.validate_on_submit():
-        Categoria.actualizar(id_categoria, form.nombre.data, form.marca.data)
+        svc_categoria.actualizar(
+            id_categoria, 
+            form.nombre.data, 
+            form.marca.data
+        )
         flash('Categoría actualizada','success')
         return redirect(url_for('categorias_listar'))
-    return render_template('categoria_form.html', form=form, categoria=categoria, accion="editar")
+    return render_template('categorias/formulario.html', form=form, categoria=categoria, accion="editar")
 
 @app.route('/categorias/eliminar/<int:id_categoria>')
 @login_required
 def categoria_eliminar(id_categoria):
-    Categoria.eliminar(id_categoria)
+    svc_categoria.eliminar(
+        id_categoria
+        )
     flash('Categoría eliminada','info')
     return redirect(url_for('categorias_listar'))
+
+# PDF con ReportLab
+# --- Reporte PDF de Categorías ---
+@app.route('/categorias/reporte')
+@login_required
+def reporte_categorias():
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+
+    styles = getSampleStyleSheet()
+
+    # 🎨 Estilos
+    estilo_titulo = ParagraphStyle(
+        name='Titulo',
+        fontSize=18,
+        alignment=1,
+        spaceAfter=10
+    )
+
+    estilo_subtitulo = ParagraphStyle(
+        name='Subtitulo',
+        fontSize=12,
+        alignment=1,
+        spaceAfter=20
+    )
+
+    estilo_fecha = ParagraphStyle(
+        name='Fecha',
+        fontSize=9,
+        alignment=2,
+        spaceAfter=10
+    )
+
+    # 🖼️ LOGO
+    ruta_logo = os.path.join('static', 'img', 'logo.png')
+
+    elementos = []
+
+    if os.path.exists(ruta_logo):
+        logo = Image(ruta_logo, width=80, height=80)
+        logo.hAlign = 'CENTER'
+        elementos.append(logo)
+
+    # 🏢 ENCABEZADO
+    titulo = Paragraph("REPORTE DE CATEGORÍAS", estilo_titulo)
+    subtitulo = Paragraph("Sistema de Gestión - Ventas TechnoMarket S.A.", estilo_subtitulo)
+    fecha = Paragraph(f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')}", estilo_fecha)
+
+    elementos.append(titulo)
+    elementos.append(subtitulo)
+    elementos.append(fecha)
+    elementos.append(Spacer(1, 10))
+
+    # 📊 DATOS
+    categorias = svc_categoria.obtener_todas_sin_paginacion()
+
+    data = [['ID', 'Nombre', 'Marca']]
+
+    for c in categorias:
+        data.append([
+            c['id_categoria'],
+            c['nombre'],
+            c['marca']
+        ])
+
+    # 📋 TABLA
+    tabla = Table(data, hAlign='CENTER')
+
+    tabla.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2E86C1')),
+        ('TEXTCOLOR',(0,0),(-1,0),colors.white),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+
+        ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+        ('ALIGN',(0,0),(-1,-1),'CENTER'),
+
+        ('BACKGROUND', (0,1), (-1,-1), colors.whitesmoke),
+    ]))
+
+    elementos.append(tabla)
+
+    # 🧾 PIE DE PÁGINA
+    elementos.append(Spacer(1, 20))
+    pie = Paragraph("Reporte generado automáticamente por el sistema", styles['Normal'])
+    elementos.append(pie)
+
+    # 📄 GENERAR PDF
+    doc.build(elementos)
+
+    buffer.seek(0)
+
+    return send_file(buffer, download_name="reporte_categorias.pdf", as_attachment=True)
 
 # --- CRUD Clientes ---
 @app.route('/clientes')
 @login_required
 def clientes_listar():
-    clientes = Cliente.obtener_todos()
-    return render_template('clientes.html', clientes=clientes)
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 5, type=int)
+    clientes, total_pages = svc_cliente.obtener_todas(page, per_page)
+    return render_template('clientes/listar.html', clientes=clientes, page=page, per_page=per_page, total_pages=total_pages)
 
 @app.route('/clientes/nuevo', methods=['GET','POST'])
 @login_required
 def cliente_nuevo():
     form = ClienteForm()
     if form.validate_on_submit():
-        Cliente.insertar(
+        svc_cliente.insertar(
             form.nombre.data,
             form.cedula.data,
             form.telefono.data,
@@ -213,15 +465,15 @@ def cliente_nuevo():
         )
         flash('Cliente agregado','success')
         return redirect(url_for('clientes_listar'))
-    return render_template('cliente_form.html', form=form, accion="nuevo")
+    return render_template('clientes/formulario.html', form=form, accion="nuevo")
 
 @app.route('/clientes/editar/<int:id_cliente>', methods=['GET','POST'])
 @login_required
 def cliente_editar(id_cliente):
-    cliente = Cliente.obtener_por_id(id_cliente)
+    cliente = svc_cliente.obtener_por_id(id_cliente)
     form = ClienteForm(data=cliente)
     if form.validate_on_submit():
-        Cliente.actualizar(
+        svc_cliente.actualizar(
             id_cliente,
             form.nombre.data,
             form.cedula.data,
@@ -231,96 +483,329 @@ def cliente_editar(id_cliente):
         )
         flash('Cliente actualizado','success')
         return redirect(url_for('clientes_listar'))
-    return render_template('cliente_form.html', form=form, cliente=cliente, accion="editar")
+    return render_template('clientes/formulario.html', form=form, cliente=cliente, accion="editar")
 
 @app.route('/clientes/eliminar/<int:id_cliente>')
 @login_required
 def cliente_eliminar(id_cliente):
-    Cliente.eliminar(id_cliente)
+    svc_cliente.eliminar(id_cliente)
     flash('Cliente eliminado','info')
     return redirect(url_for('clientes_listar'))
+
+# PDF con ReportLab
+# --- Reporte PDF de Clientes ---
+@app.route('/clientes/reporte')
+@login_required
+def reporte_clientes():
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+
+    styles = getSampleStyleSheet()
+
+    # 🎨 Estilos
+    estilo_titulo = ParagraphStyle(
+        name='Titulo',
+        fontSize=18,
+        alignment=1,
+        spaceAfter=10
+    )
+
+    estilo_subtitulo = ParagraphStyle(
+        name='Subtitulo',
+        fontSize=12,
+        alignment=1,
+        spaceAfter=20
+    )
+
+    estilo_fecha = ParagraphStyle(
+        name='Fecha',
+        fontSize=9,
+        alignment=2,
+        spaceAfter=10
+    )
+
+    # 🖼️ LOGO
+    ruta_logo = os.path.join('static', 'img', 'logo.png')
+
+    elementos = []
+
+    if os.path.exists(ruta_logo):
+        logo = Image(ruta_logo, width=80, height=80)
+        logo.hAlign = 'CENTER'
+        elementos.append(logo)
+
+    # 🏢 ENCABEZADO
+    titulo = Paragraph("REPORTE DE CLIENTES", estilo_titulo)
+    subtitulo = Paragraph("Sistema de Gestión - Ventas TechnoMarket S.A.", estilo_subtitulo)
+    fecha = Paragraph(f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')}", estilo_fecha)
+
+    elementos.append(titulo)
+    elementos.append(subtitulo)
+    elementos.append(fecha)
+    elementos.append(Spacer(1, 10))
+
+    # 📊 DATOS
+    clientes = svc_cliente.obtener_todos()
+
+    data = [['ID', 'Nombre', 'Cédula', 'Teléfono', 'Email', 'Dirección']]
+
+    for c in clientes:
+        data.append([
+            c['id_cliente'],
+            c['nombre'],
+            c['cedula'],
+            c['telefono'],
+            c['email'],
+            c['direccion']
+        ])
+
+    # 📋 TABLA
+    tabla = Table(data, hAlign='CENTER')
+
+    tabla.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2E86C1')),
+        ('TEXTCOLOR',(0,0),(-1,0),colors.white),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+
+        ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+        ('ALIGN',(0,0),(-1,-1),'CENTER'),
+
+        ('BACKGROUND', (0,1), (-1,-1), colors.whitesmoke),
+    ]))
+
+    elementos.append(tabla)
+
+    # 🧾 PIE DE PÁGINA
+    elementos.append(Spacer(1, 20))
+    pie = Paragraph("Reporte generado automáticamente por el sistema", styles['Normal'])
+    elementos.append(pie)
+
+    # 📄 GENERAR PDF
+    doc.build(elementos)
+
+    buffer.seek(0)
+
+    return send_file(buffer, download_name="reporte_clientes.pdf", as_attachment=True)
 
 # --- CRUD Ventas ---
 @app.route('/ventas')
 @login_required
 def ventas_listar():
-    ventas = Venta.obtener_todas()
-    return render_template('ventas.html', ventas=ventas)
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 5, type=int)
+    ventas, total_pages = svc_venta.obtener_todas(page, per_page)
+    return render_template('ventas/listar.html', ventas=ventas, page=page, per_page=per_page, total_pages=total_pages)
 
 @app.route('/ventas/nuevo', methods=['GET','POST'])
 @login_required
 def venta_nueva():
     form = VentaForm()
     form.id_cliente.choices = cargar_clientes()
+    productos = svc_producto.obtener_todos()
+
     if form.validate_on_submit():
-        Venta.insertar(
+        productos_ids = request.form.getlist("producto_id")
+        cantidades = request.form.getlist("producto_cantidad")
+
+        svc_venta.insertar_con_detalles(
             form.id_cliente.data,
             form.fecha.data,
-            form.total.data,
-            form.estado.data
+            form.estado.data,
+            productos_ids,
+            cantidades
         )
         flash('Venta registrada','success')
         return redirect(url_for('ventas_listar'))
-    return render_template('venta_form.html', form=form, accion="nuevo")
+
+    productos = svc_producto.obtener_todos()
+    return render_template('ventas/formulario.html', form=form, productos=productos, accion="nuevo")
 
 @app.route('/ventas/editar/<int:id_venta>', methods=['GET','POST'])
 @login_required
 def venta_editar(id_venta):
-    venta = Venta.obtener_por_id(id_venta)
-    form = VentaForm(data=venta)
+    venta = svc_venta.obtener_por_id(id_venta)
+    if not venta:
+        flash("Venta no encontrada", "danger")
+        return redirect(url_for("ventas_listar"))
+
+    form = VentaForm()
     form.id_cliente.choices = cargar_clientes()
+
+    # 👇 cargar productos
+    productos = svc_producto.obtener_todos()
+
     if form.validate_on_submit():
-        Venta.actualizar(
+        svc_venta.actualizar(
             id_venta,
             form.id_cliente.data,
             form.fecha.data,
             form.total.data,
             form.estado.data
         )
-        flash('Venta actualizada','success')
-        return redirect(url_for('ventas_listar'))
-    return render_template('venta_form.html', form=form, venta=venta, accion="editar")
+        flash("Venta actualizada", "success")
+        return redirect(url_for("ventas_listar"))
+
+    # 👇 pasar productos al template
+    return render_template(
+        "ventas/formulario.html",
+        form=form,
+        venta=venta,
+        productos=productos,
+        accion="editar"
+    )
 
 @app.route('/ventas/eliminar/<int:id_venta>')
 @login_required
 def venta_eliminar(id_venta):
-    Venta.eliminar(id_venta)
+    svc_venta.eliminar(id_venta)
     flash('Venta eliminada','info')
     return redirect(url_for('ventas_listar'))
+
+# PDF con ReportLab
+# --- Reporte PDF de Ventas ---
+@app.route('/ventas/reporte')
+@login_required
+def reporte_ventas():
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter)
+
+    styles = getSampleStyleSheet()
+
+    # 🎨 Estilos
+    estilo_titulo = ParagraphStyle(
+        name='Titulo',
+        fontSize=18,
+        alignment=1,
+        spaceAfter=10
+    )
+
+    estilo_subtitulo = ParagraphStyle(
+        name='Subtitulo',
+        fontSize=12,
+        alignment=1,
+        spaceAfter=20
+    )
+
+    estilo_fecha = ParagraphStyle(
+        name='Fecha',
+        fontSize=9,
+        alignment=2,
+        spaceAfter=10
+    )
+
+    # 🖼️ LOGO
+    ruta_logo = os.path.join('static', 'img', 'logo.png')
+
+    elementos = []
+
+    if os.path.exists(ruta_logo):
+        logo = Image(ruta_logo, width=80, height=80)
+        logo.hAlign = 'CENTER'
+        elementos.append(logo)
+
+    # 🏢 ENCABEZADO
+    titulo = Paragraph("REPORTE DE VENTAS", estilo_titulo)
+    subtitulo = Paragraph("Sistema de Gestión - Ventas TechnoMarket S.A.", estilo_subtitulo)
+    fecha = Paragraph(f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M')}", estilo_fecha)
+
+    elementos.append(titulo)
+    elementos.append(subtitulo)
+    elementos.append(fecha)
+    elementos.append(Spacer(1, 10))
+
+    # 📊 DATOS
+    ventas = svc_venta.obtener_todas_sin_paginacion()
+
+    data = [['ID', 'Cliente', 'Fecha', 'Total', 'Estado']]
+
+    for v in ventas:
+        data.append([
+            v['id_venta'],
+            v['cliente'],
+            v['fecha'],
+            f"${v['total']:,.2f}",
+            v['estado']
+        ])
+
+    # 📋 TABLA
+    tabla = Table(data, hAlign='CENTER')
+
+    tabla.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#2E86C1')),
+        ('TEXTCOLOR',(0,0),(-1,0),colors.white),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+
+        ('GRID', (0,0), (-1,-1), 0.5, colors.black),
+        ('ALIGN',(0,0),(-1,-1),'CENTER'),
+
+        ('BACKGROUND', (0,1), (-1,-1), colors.whitesmoke),
+    ]))
+
+    elementos.append(tabla)
+
+    # 🧾 PIE DE PÁGINA
+    elementos.append(Spacer(1, 20))
+    pie = Paragraph("Reporte generado automáticamente por el sistema", styles['Normal'])
+    elementos.append(pie)
+
+    # 📄 GENERAR PDF
+    doc.build(elementos)
+
+    buffer.seek(0)
+
+    return send_file(buffer, download_name="reporte_ventas.pdf", as_attachment=True)
+
+
+# --- Detalle de Venta ---
+@app.route('/ventas/<int:id_venta>/detalle', methods=['GET','POST'])
+def venta_detalle(id_venta):
+    form = DetalleVentaForm()
+    form.id_producto.choices = cargar_productos()
+    if form.validate_on_submit():
+        svc_detalleventa.insertar(
+            id_venta,
+            form.id_producto.data,
+            form.cantidad.data,
+            form.precio_unitario.data
+        )
+        flash('Producto agregado a la venta','success')
+        return redirect(url_for('venta_detalle', id_venta=id_venta))
+    detalles = svc_detalleventa.obtener_por_venta(id_venta)
+    return render_template('detalle_ventas/venta_detalle.html', form=form, detalles=detalles, id_venta=id_venta)
 
 # --- CRUD Usuarios ---
 @app.route('/usuarios')
 @login_required
 def usuarios_listar():
-    usuarios = Usuario.obtener_todos()
-    return render_template('usuarios.html', usuarios=usuarios)
+    usuarios = svc_usuario.obtener_todos()
+    return render_template('usuarios/listar.html', usuarios=usuarios)
 
 @app.route('/usuarios/nuevo', methods=['GET','POST'])
 @login_required
 def usuario_nuevo():
     form = UsuarioForm()
     if form.validate_on_submit():
-        Usuario.insertar(form.nombre.data, form.email.data, form.password.data)
+        svc_usuario.insertar(form.nombre.data, form.email.data, form.password.data)
         flash('Usuario agregado','success')
         return redirect(url_for('usuarios_listar'))
-    return render_template('usuario_form.html', form=form, accion="nuevo")
+    return render_template('usuarios/formulario.html', form=form, accion="nuevo")
 
 @app.route('/usuarios/editar/<int:id_usuario>', methods=['GET','POST'])
 @login_required
 def usuario_editar(id_usuario):
-    usuario = Usuario.obtener_por_id(id_usuario)  # dict
+    usuario = svc_usuario.obtener_por_id(id_usuario)  # dict
     form = UsuarioForm(data={'nombre': usuario['nombre'], 'email': usuario['email']})
     
     if form.validate_on_submit():
         if form.password.data:  # si el campo password no está vacío
-            Usuario.actualizar_con_password(
+            svc_usuario.actualizar_con_password(
                 id_usuario,
                 form.nombre.data,
                 form.email.data,
                 form.password.data
             )
         else:  # si no se cambia la contraseña
-            Usuario.actualizar(
+            svc_usuario.actualizar(
                 id_usuario,
                 form.nombre.data,
                 form.email.data
@@ -328,14 +813,32 @@ def usuario_editar(id_usuario):
         flash('Usuario actualizado','success')
         return redirect(url_for('usuarios_listar'))
     
-    return render_template('usuario_form.html', form=form, usuario=usuario, accion="editar")
+    return render_template('usuarios/formulario.html', form=form, usuario=usuario, accion="editar")
 
 @app.route('/usuarios/eliminar/<int:id_usuario>')
 @login_required
 def usuario_eliminar(id_usuario):
-    Usuario.eliminar(id_usuario)
+    svc_usuario.eliminar(id_usuario)
     flash('Usuario eliminado','info')
     return redirect(url_for('usuarios_listar'))
+
+# --- Registro de nuevos usuarios (sin login requerido) ---
+@app.route('/register', methods=['GET','POST'])
+def register():
+    form = UsuarioForm()
+    if form.validate_on_submit():
+        # Verificar si ya existe el email
+        existente = svc_usuario.obtener_por_email(form.email.data)
+        if existente:
+            flash('El email ya está registrado','danger')
+            return redirect(url_for('register'))
+
+        # Insertar nuevo usuario con contraseña encriptada
+        svc_usuario.insertar(form.nombre.data, form.email.data, form.password.data)
+        flash('Usuario registrado exitosamente. Ahora puedes iniciar sesión','success')
+        return redirect(url_for('login'))
+
+    return render_template('auth/register.html', form=form)
 
 # --- Punto de entrada ---
 if __name__ == '__main__':

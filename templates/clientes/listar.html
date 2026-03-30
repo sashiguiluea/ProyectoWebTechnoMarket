@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Listado de Clientes{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+  <h2>Listado de Clientes</h2>
+  
+  <!-- Formulario de búsqueda -->
+  <form method="GET" action="{{ url_for('clientes_listar') }}" class="d-flex mb-3">
+      <input type="text" name="busqueda" class="form-control me-2" 
+          placeholder="Buscar cliente..." value="{{ request.args.get('busqueda', '') }}">
+      <button type="submit" class="btn btn-primary me-2">🔍 Buscar</button>
+      <a href="{{ url_for('clientes_listar') }}" class="btn btn-secondary">🧹 Limpiar</a>
+  </form>
+
+  <a href="{{ url_for('cliente_nuevo') }}" class="btn btn-primary mb-3">Nuevo Cliente</a>
+  <a href="{{ url_for('reporte_clientes') }}" class="btn btn-info mb-3">📄 Generar Reporte</a>
+  
+  <table class="table table-striped table-hover shadow">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Cédula</th>
+        <th>Teléfono</th>
+        <th>Email</th>
+        <th>Dirección</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cliente in clientes %}
+      <tr>
+        <td>{{ cliente.id_cliente }}</td>
+        <td>{{ cliente.nombre }}</td>
+        <td>{{ cliente.cedula }}</td>
+        <td>{{ cliente.telefono }}</td>
+        <td>{{ cliente.email }}</td>
+        <td>{{ cliente.direccion }}</td>
+        <td>
+          <a href="{{ url_for('cliente_editar', id_cliente=cliente.id_cliente) }}" class="btn btn-sm btn-warning">Editar</a>
+          <a href="{{ url_for('cliente_eliminar', id_cliente=cliente.id_cliente) }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar este cliente?')">Eliminar</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+ <!-- Paginación -->
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+    <!-- Botón Anterior -->
+    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('clientes_listar', page=page-1, busqueda=request.args.get('busqueda','')) }}">Anterior</a>
+    </li>
+
+    <!-- Números de página -->
+    {% for p in range(1, total_pages+1) %}
+      <li class="page-item {% if p == page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('clientes_listar', page=p, busqueda=request.args.get('busqueda','')) }}">{{ p }}</a>
+      </li>
+    {% endfor %}
+
+    <!-- Botón Siguiente -->
+    <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('clientes_listar', page=page+1, busqueda=request.args.get('busqueda','')) }}">Siguiente</a>
+    </li>
+  </ul>
+</nav>
+
+</div>
+{% endblock %}

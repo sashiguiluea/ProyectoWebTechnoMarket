@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Nueva Venta{% endblock %}
+{% block page_title %}Registrar Venta{% endblock %}
+{% block breadcrumb %}Comercial · Ventas · Nueva{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;margin:0 auto">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fas fa-shopping-cart text-cyan"></i> Nueva Venta</span>
+      <a href="{{ url_for('ventas_listar') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Volver</a>
+    </div>
+    <div class="card-body">
+      <form method="POST" novalidate id="ventaForm">
+        {{ form.hidden_tag() }}
+        <div class="form-grid" style="margin-bottom:24px">
+          <div class="mb-3">
+            {{ form.id_cliente.label(class="form-label") }}
+            {{ form.id_cliente(class="form-control") }}
+            {% for error in form.id_cliente.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.fecha.label(class="form-label") }}
+            {{ form.fecha(class="form-control") }}
+            {% for error in form.fecha.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.estado.label(class="form-label") }}
+            {{ form.estado(class="form-control") }}
+            {% for error in form.estado.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Líneas de productos -->
+        <div style="margin-bottom:20px">
+          <div class="flex-between mb-4">
+            <div style="font-size:14px;font-weight:600;color:var(--text-primary)">
+              <i class="fas fa-box text-cyan"></i> Productos de la venta
+            </div>
+            <button type="button" class="btn btn-success btn-sm" onclick="addRow()">
+              <i class="fas fa-plus"></i> Agregar producto
+            </button>
+          </div>
+          <span id="prod-error" style="font-size:12px;color:var(--accent-red);display:block;margin-bottom:8px"></span>
+          <div id="productosContainer">
+            <div id="emptyMsg" style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">
+              <i class="fas fa-box-open" style="font-size:24px;opacity:0.3;display:block;margin-bottom:8px"></i>
+              Haz clic en "Agregar producto" para comenzar
+            </div>
+          </div>
+        </div>
+
+        <!-- Total -->
+        <div style="background:var(--bg-primary);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:24px">
+          <div class="flex-between">
+            <span style="font-size:14px;color:var(--text-secondary)">Total de la venta</span>
+            <span class="font-mono fw-700 text-green" style="font-size:24px" id="totalDisplay">$0.00</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end">
+          <a href="{{ url_for('ventas_listar') }}" class="btn btn-outline"><i class="fas fa-times"></i> Cancelar</a>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const productos = {{ productos | tojson }};
+let rowCount = 0;
+
+function addRow(){
+    document.getElementById('emptyMsg').style.display='none';
+    rowCount++;
+    const div=document.createElement('div');
+    div.id='row-'+rowCount;
+    div.style.cssText='display:grid;grid-template-columns:1fr 120px 130px auto;gap:12px;margin-bottom:12px;align-items:end';
+    div.innerHTML=`
+        <div>
+            <label class="form-label">Producto</label>
+            <select name="producto_id" class="form-control" onchange="updateRow(${rowCount})">
+                <option value="">-- Seleccionar --</option>
+                ${productos.map(p=>`<option value="${p.id_producto}" data-precio="${p.precio}">${p.nombre} (Stock: ${p.cantidad})</option>`).join('')}
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Cantidad</label>
+            <input type="number" name="producto_cantidad" class="form-control" value="1" min="1" id="cant-${rowCount}" onchange="calcTotal()">
+        </div>
+        <div>
+            <label class="form-label">Subtotal</label>
+            <div class="form-control font-mono text-green fw-600" id="sub-${rowCount}" style="display:flex;align-items:center">$0.00</div>
+        </div>
+        <div style="padding-bottom:2px">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${rowCount})"><i class="fas fa-trash"></i></button>
+        </div>`;
+    document.getElementById('productosContainer').appendChild(div);
+}
+
+function updateRow(id){
+    const sel=document.querySelector(`#row-${id} select`);
+    const precio=parseFloat(sel.options[sel.selectedIndex].dataset.precio)||0;
+    const cant=parseInt(document.getElementById(`cant-${id}`).value)||1;
+    document.getElementById(`sub-${id}`).textContent='$'+(precio*cant).toFixed(2);
+    calcTotal();
+}
+
+function removeRow(id){
+    document.getElementById('row-'+id).remove();
+    if(!document.querySelectorAll('[id^="row-"]').length)
+        document.getElementById('emptyMsg').style.display='block';
+    calcTotal();
+}
+
+function calcTotal(){
+    let t=0;
+    document.querySelectorAll('[id^="sub-"]').forEach(el=>t+=parseFloat(el.textContent.replace('$',''))||0);
+    document.getElementById('totalDisplay').textContent='$'+t.toFixed(2);
+}
+
+document.getElementById('ventaForm').addEventListener('submit',function(e){
+    const prods=[...document.querySelectorAll('[name=producto_id]')].filter(s=>s.value);
+    if(!prods.length){
+        document.getElementById('prod-error').textContent='Agrega al menos un producto';
+        e.preventDefault();
+    } else {
+        document.getElementById('prod-error').textContent='';
+    }
+});
+
+document.getElementById('ventaForm').addEventListener('submit',function(e){
+    const prods=[...document.querySelectorAll('[name=producto_id]')].filter(s=>s.value);
+    if(!prods.length){
+        document.getElementById('prod-error').textContent='Agrega al menos un producto';
+        e.preventDefault();
+    } else {
+        document.getElementById('prod-error').textContent='';
+        // 👇 actualizar el hidden field con el total
+        const totalField = document.querySelector('[name=total]');
+        if(totalField){
+            totalField.value = document.getElementById('totalDisplay').textContent.replace('$','');
+        }
+    }
+});
+</script>
+{% endblock %}
