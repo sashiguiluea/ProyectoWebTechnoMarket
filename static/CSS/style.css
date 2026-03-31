@@ -131,3 +131,15 @@ section {
   font-style: italic;
   color: #444;
 }
+
+/* Carrusel personalizado */
+#carouselTechnoMarket .carousel-item img {
+  height: 450px;          /* Ajusta el alto según lo que necesites */
+  object-fit: cover;      /* Recorta la imagen manteniendo proporción */
+}
+
+#carouselTechnoMarket .carousel-caption {
+  background: rgba(0, 0, 0, 0.5); /* Fondo semitransparente para mejorar legibilidad */
+  border-radius: 8px;
+  padding: 15px;
+}
