@@ -34,10 +34,6 @@
         <td>{{ venta.fecha }}</td>
         <td>${{ venta.total }}</td>
         <td>{{ venta.estado }}</td>
-        <td>
-          <a href="{{ url_for('venta_editar', id_venta=venta.id_venta) }}" class="btn btn-sm btn-warning">Editar</a>
-          <a href="{{ url_for('venta_eliminar', id_venta=venta.id_venta) }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar esta venta?')">Eliminar</a>
-        </td>
       </tr>
       {% endfor %}
     </tbody>

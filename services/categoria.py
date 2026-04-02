@@ -88,8 +88,19 @@ def actualizar(id_categoria, nombre, marca):
 
 def eliminar(id_categoria):
     conn = get_db_connection()
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
+
+    # Verificar si hay productos asociados
+    cursor.execute("SELECT COUNT(*) AS total FROM productos WHERE id_categoria=%s", (id_categoria,))
+    total = cursor.fetchone()["total"]
+
+    if total > 0:
+        cursor.close()
+        conn.close()
+        return False  # No se puede eliminar
+
     cursor.execute("DELETE FROM categorias WHERE id_categoria=%s", (id_categoria,))
     conn.commit()
     cursor.close()
     conn.close()
+    return True

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from sqlite3 import IntegrityError
 
 from flask import Config, Flask, render_template, request, redirect, url_for, flash
 
@@ -205,12 +206,16 @@ def producto_editar(id_producto):
         return redirect(url_for('productos_listar'))
     return render_template('productos/formulario.html', form=form, producto=producto, accion="editar")
 
-@app.route('/productos/eliminar/<int:id_producto>')
+
+@app.route('/productos/eliminar/<int:id_producto>', methods=['POST'])
 @login_required
 def producto_eliminar(id_producto):
-    svc_producto.eliminar(id_producto)
-    flash('Producto eliminado','info')
+    if svc_producto.eliminar(id_producto):
+        flash('Producto eliminado correctamente.', 'success')
+    else:
+        flash('No se puede eliminar el producto porque está relacionado con ventas.', 'danger')
     return redirect(url_for('productos_listar'))
+
 
 # PDF con ReportLab
 # --- Reporte PDF de Productos ---
@@ -341,13 +346,18 @@ def categoria_editar(id_categoria):
         return redirect(url_for('categorias_listar'))
     return render_template('categorias/formulario.html', form=form, categoria=categoria, accion="editar")
 
+
 @app.route('/categorias/eliminar/<int:id_categoria>')
 @login_required
 def categoria_eliminar(id_categoria):
-    svc_categoria.eliminar(
-        id_categoria
-        )
-    flash('Categoría eliminada','info')
+    try:
+        resultado = svc_categoria.eliminar(id_categoria)
+        if resultado:
+            flash('Categoría eliminada correctamente.', 'success')
+        else:
+            flash('No se puede eliminar la categoría porque tiene productos asociados.', 'danger')
+    except IntegrityError:
+        flash('No se puede eliminar la categoría porque tiene productos asociados.', 'danger')
     return redirect(url_for('categorias_listar'))
 
 # PDF con ReportLab
@@ -488,8 +498,10 @@ def cliente_editar(id_cliente):
 @app.route('/clientes/eliminar/<int:id_cliente>')
 @login_required
 def cliente_eliminar(id_cliente):
-    svc_cliente.eliminar(id_cliente)
-    flash('Cliente eliminado','info')
+    if svc_cliente.eliminar(id_cliente):
+        flash('Cliente eliminado correctamente.', 'success')
+    else:
+        flash('No se puede eliminar el cliente porque tiene ventas registradas.', 'danger')
     return redirect(url_for('clientes_listar'))
 
 # PDF con ReportLab

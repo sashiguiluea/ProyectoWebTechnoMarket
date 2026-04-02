@@ -93,8 +93,19 @@ def actualizar(id_cliente, nombre, cedula, telefono, email, direccion):
 
 def eliminar(id_cliente):
     conn = get_db_connection()
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
+
+    # Verificar si el cliente tiene ventas asociadas
+    cursor.execute("SELECT COUNT(*) AS total FROM ventas WHERE id_cliente=%s", (id_cliente,))
+    total = cursor.fetchone()["total"]
+
+    if total > 0:
+        cursor.close()
+        conn.close()
+        return False  # No se puede eliminar
+
     cursor.execute("DELETE FROM clientes WHERE id_cliente=%s", (id_cliente,))
     conn.commit()
     cursor.close()
     conn.close()
+    return True
