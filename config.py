@@ -1,16 +1,23 @@
 import os
 from dotenv import load_dotenv
 
-# Cargar variables de entorno desde .env
-load_dotenv()
+load_dotenv()   # Solo útil en desarrollo local
 
 class Config:
-    # Configuración de la base de datos MySQL
-    MYSQL_HOST = os.getenv('MYSQL_HOST', 'localhost')
-    MYSQL_PORT = os.getenv('MYSQL_PORT', '3306')
-    MYSQL_USER = os.getenv('MYSQL_USER', 'root')
-    MYSQL_PASSWORD = os.getenv('MYSQL_PASSWORD', '')
-    MYSQL_DATABASE = os.getenv('MYSQL_DB', 'tiendatech')
+    MYSQL_HOST = os.getenv('MYSQL_HOST')
+    MYSQL_PORT = os.getenv('MYSQL_PORT', '16789')      # este puede quedarse con default
+    MYSQL_USER = os.getenv('MYSQL_USER')
+    MYSQL_PASSWORD = os.getenv('MYSQL_PASSWORD')
+    MYSQL_DATABASE = os.getenv('MYSQL_DB')             # o 'MYSQL_DATABASE'
 
-    # Clave secreta para sesiones
-    SECRET_KEY = os.getenv('SECRET_KEY', 'clave_secreta_predeterminada_cambiar_en_produccion')
+    SECRET_KEY = os.getenv('SECRET_KEY')
+
+    DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 't')
+
+    # Opcional: validación básica
+    @classmethod
+    def check_required_vars(cls):
+        required = ['MYSQL_HOST', 'MYSQL_USER', 'MYSQL_PASSWORD', 'MYSQL_DATABASE', 'SECRET_KEY']
+        missing = [var for var in required if not os.getenv(var)]
+        if missing:
+            raise ValueError(f"Faltan variables de entorno requeridas: {missing}")
