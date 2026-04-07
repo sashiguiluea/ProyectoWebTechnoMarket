@@ -6,5 +6,6 @@ def get_db_connection():
         host=current_app.config['MYSQL_HOST'],
         user=current_app.config['MYSQL_USER'],
         password=current_app.config['MYSQL_PASSWORD'],
-        database=current_app.config['MYSQL_DATABASE']
-    )
+        database=current_app.config['MYSQL_DATABASE'],
+        port=int(current_app.config['MYSQL_PORT']) # aquí agregamos el puerto
+    )  
